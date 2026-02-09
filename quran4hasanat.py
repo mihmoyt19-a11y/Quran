@@ -2,12 +2,12 @@ from telegram import Update
 from telegram.ext import (
     ApplicationBuilder,
     CommandHandler,
-    CallbackQueryHandler,
     MessageHandler,
     ContextTypes,
     filters
 )
 
+# ======= إعدادات البوت =======
 TOKEN = "8291146512:AAEVyAJACuLwuQFHo_lBw-EIo9-oK2tyy-E"
 
 OWNER_NAME = "jaaaxck"
@@ -19,6 +19,7 @@ CREDIT_TEXT = (
     f"📸 Instagram: {INSTAGRAM}"
 )
 
+# ======= كل السور =======
 SURAHS = {
     "الفاتحة": "001", "البقرة": "002", "آل عمران": "003", "النساء": "004",
     "المائدة": "005", "الأنعام": "006", "الأعراف": "007", "الأنفال": "008",
@@ -51,20 +52,19 @@ SURAHS = {
     "الفلق": "113", "الناس": "114"
 }
 
+# ======= أوامر البوت =======
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "🕌 مرحبًا بك في بوت القرآن الكريم\n\n"
         "🔍 اكتب اسم السورة (مثال: البقرة)\n"
-        "🎧 وستصلك التلاوة كاملة مباشرة"
+        "🎧 وستصلك التلاوة كاملة مباشرة" + CREDIT_TEXT
     )
 
-async def search_surah(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def send_surah(update: Update, context: ContextTypes.DEFAULT_TYPE):
     text = update.message.text.strip()
-
     if text in SURAHS:
-        surah_number = SURAHS[text]
-        audio_url = f"https://server8.mp3quran.net/afs/{surah_number}.mp3"
-
+        number = SURAHS[text]
+        audio_url = f"https://server8.mp3quran.net/afs/{number}.mp3"
         await update.message.reply_audio(
             audio=audio_url,
             caption=f"🎧 سورة {text}" + CREDIT_TEXT
@@ -72,9 +72,10 @@ async def search_surah(update: Update, context: ContextTypes.DEFAULT_TYPE):
     else:
         await update.message.reply_text("❌ لم أجد هذه السورة، تأكد من الاسم")
 
+# ======= تشغيل البوت =======
 app = ApplicationBuilder().token(TOKEN).build()
 app.add_handler(CommandHandler("start", start))
-app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, search_surah))
+app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, send_surah))
 
-print("Bot running with credits 24/7...")
+print("Bot is running 24/7...")
 app.run_polling()
